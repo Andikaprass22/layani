@@ -1,33 +1,23 @@
 import { createUploadthing, type FileRouter } from "uploadthing/next";
-import { UploadThingError } from "uploadthing/server";
-import { auth } from "./auth";
+import { UploadThingError, UTApi } from "uploadthing/server";
 import { headers } from "next/headers";
+import { auth } from "./auth";
 
 const f = createUploadthing();
 
-// UploadThing file router with authentication middleware
+export const utapi = new UTApi();
+
 export const uploadRouter = {
-  // Image upload: max 4MB, requires authentication
-  imageUploader: f({
-    image: {
-      maxFileSize: "4MB",
+  documentUploader: f({
+    pdf: {
+      maxFileSize: "16MB",
       maxFileCount: 1,
     },
-  })
-    .middleware(async () => {
-      const session = await auth.api.getSession({
-        headers: await headers(),
-      });
-      if (!session) throw new UploadThingError("Unauthorized");
-      return { userId: session.user.id };
-    })
-    .onUploadComplete(async ({ metadata, file }) => {
-      return { uploadedBy: metadata.userId, url: file.ufsUrl };
-    }),
-
-  // File upload: max 16MB, requires authentication
-  fileUploader: f({
-    blob: {
+    text: {
+      maxFileSize: "16MB",
+      maxFileCount: 1,
+    },
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {
       maxFileSize: "16MB",
       maxFileCount: 1,
     },
@@ -36,11 +26,26 @@ export const uploadRouter = {
       const session = await auth.api.getSession({
         headers: await headers(),
       });
-      if (!session) throw new UploadThingError("Unauthorized");
+      if (!session || session.user.role !== "admin") {
+        console.log("[uploadthing] Rejected unauthorized upload attempt");
+        throw new UploadThingError("Unauthorized");
+      }
       return { userId: session.user.id };
     })
     .onUploadComplete(async ({ metadata, file }) => {
-      return { uploadedBy: metadata.userId, url: file.ufsUrl };
+      console.log("[uploadthing] Document uploaded:", {
+        key: file.key,
+        name: file.name,
+        type: file.type,
+        userId: metadata.userId,
+      });
+      return {
+        uploadedBy: metadata.userId,
+        url: file.ufsUrl,
+        key: file.key,
+        name: file.name,
+        mimeType: file.type,
+      };
     }),
 } satisfies FileRouter;
 

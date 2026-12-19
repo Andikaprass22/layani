@@ -1,77 +1,242 @@
 generator client {
-    provider = "prisma-client"
-    output   = "../generated/prisma"
+  provider = "prisma-client"
+  output   = "../generated/prisma"
 }
 
 datasource db {
-    provider = "postgresql"
+  provider = "postgresql"
 }
 
-model user {
-    id             String          @id @default(cuid())
-    name           String
-    email          String          @unique
-    emailVerified  Boolean         @default(false)
-    image          String?
-    createdAt      DateTime        @default(now())
-    updatedAt      DateTime        @updatedAt
-    sessions       session[]
-    accounts       account[]
-    deviceSessions deviceSession[]
+enum InstitutionStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
 }
 
-model session {
-    id        String   @id @default(cuid())
-    expiresAt DateTime
-    token     String   @unique
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-    ipAddress String?
-    userAgent String?
-    userId    String
-    user      user     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-    @@index([userId])
+enum DocumentSourceType {
+  FILE
+  URL
 }
 
-model account {
-    id                    String    @id @default(cuid())
-    accountId             String
-    providerId            String
-    userId                String
-    user                  user      @relation(fields: [userId], references: [id], onDelete: Cascade)
-    accessToken           String?
-    refreshToken          String?
-    idToken               String?
-    accessTokenExpiresAt  DateTime?
-    refreshTokenExpiresAt DateTime?
-    scope                 String?
-    password              String?
-    createdAt             DateTime  @default(now())
-    updatedAt             DateTime  @updatedAt
-
-    @@index([userId])
+enum VerificationStatus {
+  DRAFT
+  UNVERIFIED
+  ACTIVE
+  OUTDATED
+  ARCHIVED
 }
 
-model verification {
-    id         String   @id @default(cuid())
-    identifier String
-    value      String
-    expiresAt  DateTime
-    createdAt  DateTime @default(now())
-    updatedAt  DateTime @updatedAt
-
-    @@index([identifier])
+enum ProcessingStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
 }
 
-model deviceSession {
-    id        String   @id @default(cuid())
-    sessionId String
-    userId    String
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
-    user      user     @relation(fields: [userId], references: [id], onDelete: Cascade)
+enum FeedbackType {
+  HELPFUL
+  NOT_HELPFUL
+  INACCURATE
+  OUTDATED
+}
 
-    @@index([userId])
-    @@index([sessionId])
+model User {
+  id            String     @id
+  name          String
+  email         String
+  emailVerified Boolean    @default(false)
+  image         String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          String?
+  banned        Boolean?   @default(false)
+  banReason     String?
+  banExpires    DateTime?
+  sessions      Session[]
+  accounts      Account[]
+  documents     Document[]
+
+  @@unique([email])
+  @@map("user")
+}
+
+model Session {
+  id             String   @id
+  expiresAt      DateTime
+  token          String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  ipAddress      String?
+  userAgent      String?
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  impersonatedBy String?
+
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model Category {
+  id                 String              @id @default(cuid())
+  name               String
+  slug               String              @unique
+  description        String
+  icon               String
+  sortOrder          Int                 @default(0)
+  isActive           Boolean             @default(true)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  serviceTopics      ServiceTopic[]
+  institutions       Institution[]
+  documents          Document[]
+  suggestedQuestions SuggestedQuestion[]
+
+  @@index([isActive, sortOrder])
+}
+
+model ServiceTopic {
+  id            String       @id @default(cuid())
+  categoryId    String
+  institutionId String?
+  name          String
+  slug          String       @unique
+  description   String
+  sortOrder     Int          @default(0)
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  category      Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  institution   Institution? @relation(fields: [institutionId], references: [id], onDelete: SetNull)
+
+  @@index([categoryId, isActive, sortOrder])
+  @@index([institutionId])
+}
+
+model Institution {
+  id            String            @id @default(cuid())
+  categoryId    String
+  name          String
+  description   String
+  website       String?
+  address       String?
+  phone         String?
+  email         String?
+  sourceUrl     String
+  lastCheckedAt DateTime
+  status        InstitutionStatus @default(ACTIVE)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  category      Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  serviceTopics ServiceTopic[]
+  documents     Document[]
+
+  @@index([categoryId, status])
+}
+
+model Document {
+  id                 String             @id @default(cuid())
+  categoryId         String
+  institutionId      String?
+  createdById        String
+  title              String
+  sourceType         DocumentSourceType
+  sourceUrl          String?
+  fileKey            String?
+  fileUrl            String?
+  fileName           String?
+  mimeType           String?
+  publicationDate    DateTime?
+  effectiveDate      DateTime?
+  checkedAt          DateTime
+  verificationStatus VerificationStatus @default(DRAFT)
+  processingStatus   ProcessingStatus   @default(PENDING)
+  processingError    String?
+  extractedText      String?
+  pageCount          Int?
+  version            Int                @default(1)
+  notes              String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  category           Category           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  institution        Institution?       @relation(fields: [institutionId], references: [id], onDelete: SetNull)
+  createdBy          User               @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  chunks             DocumentChunk[]
+  feedbacks          Feedback[]
+
+  @@index([categoryId, verificationStatus])
+  @@index([processingStatus])
+  @@index([institutionId])
+}
+
+model DocumentChunk {
+  id         String                      @id @default(cuid())
+  documentId String
+  chunkIndex Int
+  content    String
+  pageNumber Int?
+  embedding  Unsupported("vector(768)")?
+  metadata   Json
+  createdAt  DateTime                    @default(now())
+  document   Document                    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, chunkIndex])
+}
+
+model SuggestedQuestion {
+  id         String    @id @default(cuid())
+  categoryId String?
+  question   String
+  sortOrder  Int       @default(0)
+  isActive   Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([isActive, sortOrder])
+  @@index([categoryId])
+}
+
+model Feedback {
+  id           String       @id @default(cuid())
+  documentId   String?
+  feedbackType FeedbackType
+  message      String?
+  createdAt    DateTime     @default(now())
+  document     Document?    @relation(fields: [documentId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([documentId])
 }

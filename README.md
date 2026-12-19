@@ -1,422 +1,100 @@
-# 🚀 CodeNight Starter
+# LAYANI — Asisten Informasi Layanan Publik Kabupaten Lombok Timur
 
-<img src="public/codenight-starter.png" alt="CodeNight Starter Thumbnail" width="800" style="display:block;margin-bottom:24px;" />
+> **"Semua Informasi Layanan Publik, Lebih Mudah Dipahami."**
 
-> **Lightweight, production-ready Next.js 16 starter kit!** No bloat, no complicated config, ready to code!
+LAYANI adalah platform informasi layanan publik berbasis AI (Retrieval-Augmented Generation) untuk masyarakat Kabupaten Lombok Timur, Nusa Tenggara Barat. LAYANI membantu warga memahami persyaratan, alur, dan kanal resmi layanan **Administrasi Kependudukan**, **Kesehatan**, dan **Pendidikan** secara gratis tanpa akun, dengan jawaban yang berlandaskan dokumen publik terverifikasi dan menyertakan sitasi nyata.
 
-🌐 **Languages:** [English](README.md) | [Bahasa Indonesia](README.id.md)
+> **Penting:** LAYANI adalah asisten informasi publik independen dan **bukan** aplikasi resmi Pemerintah Kabupaten Lombok Timur.
 
-Using modern stack of choice with clean configuration and following the latest best practice standards. Ready to help you build fast, secure, and scalable full-stack web applications from the start. Happy coding! 🎉
+---
 
-## 📸 Preview
+## Fitur Utama
 
-### Landing Page
+- **Akses Publik Tanpa Login**: Seluruh fitur publik (`/`, `/assistant`, `/layanan/[slug]`, `/direktori`, `/tentang`) dapat digunakan langsung tanpa pendaftaran akun.
+- **Privasi Percakapan Sementara**: Riwayat obrolan di `/assistant` hanya disimpan sementara di memori sesi browser aktif—tidak ada tabel riwayat chat permanen, tidak disimpan di `localStorage`/`IndexedDB`, dan tidak dicatat ke log server.
+- **RAG Nyata Berbasis Bukti (`pgvector` + `@google/genai`)**: Pertanyaan prosedural dicocokkan menggunakan vektor 768-dimensi (`gemini-embedding-001`) pada Neon Postgres `pgvector` (indeks HNSW) khusus pada potongan dokumen berstatus `ACTIVE`, lengkap dengan Evidence Sufficiency Gate dan verifikasi sitasi di sisi server.
+- **Percakapan Adaptif & Aman**: Sapaan santai dijawab secara natural, sedangkan pertanyaan prosedural mengikuti pagar ketat anti-halusinasi, anti-prompt-injection, pemisahan aturan nasional vs daerah, dan pembatasan topik kesehatan hanya pada navigasi layanan.
+- **Direktori Instansi & Halaman Kategori Dinamis**: Seluruh kategori, topik layanan, pertanyaan populer, dokumen sumber, direktori instansi, dan umpan balik anonim dikelola penuh secara dinamis melalui basis data.
+- **Dasbor Admin Terproteksi**: Pengelolaan dokumen pengetahuan (PDF/DOCX/TXT via UploadThing v7 atau URL resmi), ekstraksi teks per halaman (termasuk deteksi jujur PDF hasil pindaian), pengindeksan chunk ke `pgvector`, serta CRUD penuh kategori, topik, pertanyaan populer, direktori instansi, dan moderasi umpan balik anonim.
 
-![Landing Page Preview](public/preview/homepage.png)
+---
 
-### Login Page
+## Stack Teknologi
 
-![Login Page Preview](public/preview/login.png)
+- **Framework**: Next.js 16 (`App Router`, `cacheComponents: true`, `"use cache"`, `cacheTag`, `cacheLife`, `updateTag`, `revalidateTag`, `proxy.ts`)
+- **Bahasa & UI**: TypeScript (`strict`), React 19, Tailwind CSS v4, Shadcn UI (`radix-vega`), Lucide Icons, Motion (`motion/react` dengan `<MotionConfig reducedMotion="user">`)
+- **Database & ORM**: Neon Serverless PostgreSQL + `pgvector` melalui Prisma V7 (`@prisma/adapter-neon`)
+- **Autentikasi Admin**: Better Auth (`@better-auth/prisma-adapter`, `emailAndPassword` dengan `disableSignUp: true`, plugin `admin()`, `multiSession()`, `nextCookies()`)
+- **Unggah Dokumen Admin**: UploadThing v7 (`UPLOADTHING_TOKEN` saja; khusus `pdf`, `text/plain`, `.docx` maks. `16MB`)
+- **AI & Pemrosesan Dokumen**: `@google/genai` (`gemini-4-hydrogen` / configurable via `GEMINI_MODEL`, `gemini-embedding-001`), `unpdf`, `mammoth`, `zod`
+- **Package Manager & Runtime**: Bun
 
-### Dashboard
+---
 
-![Dashboard Preview](public/preview/dashboard.png)
+## Pengaturan Lokal
 
-### Upload Page
+### 1. Prasyarat
 
-![Upload Page Preview](public/preview/upload-page.png)
+- [Bun](https://bun.sh/) terpasang di sistem Anda.
+- Proyek database [Neon](https://neon.tech/) PostgreSQL (mendukung ekstensi `pgvector`).
+- Token [UploadThing v7](https://uploadthing.com/) (`UPLOADTHING_TOKEN`).
+- Kunci API [Google Gemini](https://ai.google.dev/) (`GEMINI_API_KEY`).
 
-## ✨ Highlights
+### 2. Variabel Lingkungan
 
-- ⚡ **Next.js** - Fullstack React framework with App Router and server components
-- 🔐 **Better Auth** - Modern authentication framework
-- 🗄️ **Prisma** - Best ORM with Neon PostgreSQL adapter
-- 📤 **UploadThing** - File/image uploads with automatic CDN
-- 🎨 **Tailwind CSS** - CSS-first configuration that's faster
-- 🎭 **shadcn/ui** - Beautiful and accessible UI components
-- 📝 **TypeScript** - Full type-safety across the entire codebase
-- 🏃 **Bun** - Super fast package manager
-
-## 📦 What's Included?
-
-This starter kit comes pre-configured with:
-
-### Ready-to-use Pages
-
-- ✅ **Landing Page** (`/`) - Public page with quick start guide
-- ✅ **Login Page** (`/login`) - Login form with validation and error handling
-- ✅ **Dashboard** (`/dashboard`) - Protected route with session check
-- ✅ **Upload Demo** - Pre-built image and file upload components
-
-### Authentication Features
-
-- ✅ Email & password authentication with Better Auth native hashing
-- ✅ Multiple concurrent sessions (multiSession plugin)
-- ✅ Cross-origin support with CORS headers
-- ✅ Session management with cookie cache
-- ✅ Protected routes with proxy.ts (Next.js 16)
-- ✅ Auto redirect for authenticated/unauthenticated users
-- ✅ Database seed script for admin user
-
-### Database & ORM
-
-- ✅ Prisma schema following Better Auth best practice
-- ✅ User, Session, Account, and Verification models
-- ✅ PrismaNeon adapter for Neon PostgreSQL
-- ✅ Migrations and seeding pre-configured
-
-### File Upload
-
-- ✅ UploadThing integration with route handlers
-- ✅ Image upload (max 4MB) with preview
-- ✅ File upload (max 16MB) for various types
-- ✅ Client components with progress feedback
-
-## 📁 Folder Structure
-
-```
-codenight-starter/
-├── app/                          # Next.js App Router
-│   ├── (public)/                 # Public routes (no login required)
-│   │   ├── layout.tsx            # Layout for public pages
-│   │   ├── page.tsx              # Landing page
-│   │   └── login/                # Login page
-│   │       └── page.tsx
-│   ├── (dashboard)/              # Protected routes (login required)
-│   │   ├── layout.tsx            # Layout with sidebar, header & auth check
-│   │   ├── logout-button.tsx     # Logout button component
-│   │   ├── mobile-sidebar.tsx    # Mobile responsive sidebar
-│   │   ├── nav-links.tsx         # Sidebar navigation links
-│   │   ├── dashboard/            # Dashboard page
-│   │   │   └── page.tsx
-│   │   └── upload/               # Upload page
-│   │       └── page.tsx
-│   ├── api/                      # API Routes
-│   │   ├── auth/[...all]/        # Better Auth endpoints
-│   │   │   └── route.ts
-│   │   └── uploadthing/          # UploadThing endpoints
-│   │       └── route.ts
-│   ├── layout.tsx                # Root layout
-│   └── globals.css               # Tailwind CSS v4 config
-│
-├── components/                   # Reusable components
-│   ├── ui/                       # shadcn/ui components
-│   │   ├── button.tsx
-│   │   ├── card.tsx
-│   │   ├── input.tsx
-│   │   ├── label.tsx
-│   │   └── ...                   # And many more
-│   └── upload/                   # Upload components
-│       ├── ImageUpload.tsx       # Image upload dropzone
-│       └── FileUpload.tsx        # File upload dropzone
-│
-├── lib/                          # Core utilities and configs
-│   ├── auth.ts                   # Better Auth config (server)
-│   ├── auth-client.ts            # Better Auth client (browser)
-│   ├── env.ts                    # Environment validation
-│   ├── prisma.ts                 # Prisma client singleton
-│   ├── uploadthing.ts            # UploadThing router config
-│   ├── uploadthing-client.ts     # UploadThing client helpers
-│   └── utils.ts                  # Utility functions
-│
-├── prisma/                       # Prisma files
-│   ├── schema.prisma             # Database schema
-│   └── seed.ts                   # Database seeding script
-│
-├── generated/                    # Prisma generated client (auto-generated)
-│
-├── proxy.ts                      # Route protection (Next.js 16)
-├── prisma.config.ts              # Prisma v7 config
-├── next.config.ts                # Next.js config
-├── tailwind.config.ts            # Tailwind v4 config
-├── tsconfig.json                 # TypeScript config
-├── eslint.config.mjs             # ESLint flat config
-└── .env.example                  # Template environment variables
-```
-
-## 🎯 Main Folders Explained
-
-### `app/`
-
-Main Next.js App Router folder. Divided into route groups:
-
-- **(public)** - Routes accessible without login
-- **(dashboard)** - Routes requiring authentication
-- **api/** - API endpoints for auth and uploads
-
-### `components/`
-
-Reusable React components:
-
-- **ui/** - shadcn/ui components with radix-nova style
-- **upload/** - Special components for file/image uploads
-
-### `lib/`
-
-Core logic and configuration:
-
-- **auth.ts** - Better Auth configuration with native hashing and multiSession
-- **prisma.ts** - Singleton Prisma client with Neon adapter
-- **uploadthing.ts** - File router for upload handling
-- **env.ts** - Environment variables validation
-
-### `prisma/`
-
-Database schema and seeding:
-
-- **schema.prisma** - Database models (user, session, account, verification)
-- **seed.ts** - Script to create default admin user
-
-## 🚀 Setup Guide
-
-### 0️⃣ Install Bun (if not already installed)
-
-This starter uses **Bun** as the package manager. Install it first:
-
-**On macOS/Linux:**
-
-```bash
-curl -fsSL https://bun.sh/install | bash
-```
-
-**On Windows (PowerShell):**
-
-```powershell
-powershell -c "irm bun.sh/install.ps1 | iex"
-```
-
-**Or using npm:**
-
-```bash
-npm install -g bun
-```
-
-Verify installation:
-
-```bash
-bun --version
-```
-
-### 1️⃣ Clone & Install
-
-```bash
-git clone https://github.com/oyanmuhammad/codenight-starter my-app
-cd my-app
-bun install
-```
-
-### 2️⃣ Setup Environment Variables
-
-Copy `.env.example` to `.env` and fill in your credentials:
-
-```bash
-cp .env.example .env
-```
-
-**Fill in the `.env` file:**
+Salin `.env.example` menjadi `.env` dan isi seluruh nilai yang diperlukan (jangan pernah commit `.env`):
 
 ```env
-# Database - Neon PostgreSQL connection string
 DATABASE_URL=postgresql://user:password@host/database
 
-# Admin User - For database seeding
 ADMIN_EMAIL=admin@example.com
 ADMIN_PASSWORD=your-secure-password
 
-# Better Auth - Generate with: openssl rand -base64 32
 BETTER_AUTH_SECRET=your-super-secret-key-here
 BETTER_AUTH_URL=http://localhost:3000
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 
-# UploadThing - Get from https://uploadthing.com/dashboard
 UPLOADTHING_TOKEN=your-uploadthing-token
+
+GEMINI_API_KEY=your-gemini-api-key
+GEMINI_MODEL=gemini-4-hydrogen
+GEMINI_EMBEDDING_MODEL=gemini-embedding-001
 ```
 
-**How to get credentials:**
-
-- **DATABASE_URL**: Create database at [Neon](https://neon.tech) (free)
-- **BETTER_AUTH_SECRET**: Generate with `openssl rand -base64 32`
-- **UPLOADTHING_TOKEN**: Sign up at [UploadThing](https://uploadthing.com) and create a new app
-
-### 3️⃣ Setup Database
+### 3. Instalasi Dependensi, Migrasi & Seed
 
 ```bash
-# Generate Prisma Client
-bun run db:generate
-
-# Run migrations (create tables in database)
-bun run db:migrate
-
-# Seed database with admin user
+bun i
+bun x auth@latest generate
+bun x prisma generate
+bun x prisma migrate dev
 bun run db:seed
 ```
 
-### 4️⃣ Run Development Server
+Untuk mengisi basis pengetahuan awal terverifikasi (instansi resmi, topik layanan, pertanyaan populer, dokumen `ACTIVE`, serta vektor chunk awal di `pgvector`), jalankan:
+
+```bash
+bun prisma/seed-knowledge.ts
+```
+
+### 4. Menjalankan Aplikasi & Verifikasi
 
 ```bash
 bun run dev
+bun run typecheck
+bun run lint
+bun test
+bun run build
 ```
-
-Open [http://localhost:3000](http://localhost:3000) - your app is running! 🎉
-
-### 5️⃣ Login
-
-- Open [http://localhost:3000/login](http://localhost:3000/login)
-- Login with email & password you set in `.env`
-- Auto redirect to dashboard
-
-## 🛠️ Available Scripts
-
-```bash
-bun run dev          # Run development server
-bun run build        # Build for production
-bun run start        # Run production server
-bun run lint         # Run ESLint
-bun run typecheck    # Run TypeScript type checking
-
-bun run db:generate  # Generate Prisma Client
-bun run db:migrate   # Run database migrations
-bun run db:seed      # Seed database with admin user
-bun run db:studio    # Open Prisma Studio (database GUI)
-```
-
-## 🎨 Customization
-
-### Change Theme Colors
-
-Edit `app/globals.css` to change the color scheme:
-
-```css
-@layer theme {
-  :root {
-    --color-background: 0 0% 100%;
-    --color-foreground: 240 10% 3.9%;
-    /* Change other colors here */
-  }
-}
-```
-
-### Add Database Model
-
-1. Edit `prisma/schema.prisma`
-2. Run `bun run db:migrate`
-3. Prisma will automatically generate TypeScript types
-
-### Add New Upload Route
-
-Edit `lib/uploadthing.ts` and add a new route:
-
-```ts
-export const uploadRouter = {
-  // Existing routes
-  imageUploader: f({ image: { maxFileSize: "4MB" } })...
-
-  // New route
-  videoUploader: f({ video: { maxFileSize: "64MB" } })
-    .middleware(async () => {
-      const session = await auth.api.getSession({ headers: await headers() });
-      if (!session) throw new UploadThingError("Unauthorized");
-      return { userId: session.user.id };
-    })
-    .onUploadComplete(async ({ metadata, file }) => {
-      return { uploadedBy: metadata.userId, url: file.ufsUrl };
-    }),
-};
-```
-
-## 🔐 Security
-
-This starter is configured with security best practices:
-
-- ✅ **Better Auth native hashing** (Argon2/scrypt, built-in)
-- ✅ **CSRF protection** via Better Auth
-- ✅ **Session cookies** with HttpOnly flag
-- ✅ **Environment validation** at runtime
-- ✅ **Type-safe** database queries
-- ✅ **Protected routes** with proxy.ts
-
-## 📚 Tech Stack Details
-
-| Technology   | Version | Purpose                            |
-| ------------ | ------- | ---------------------------------- |
-| Next.js      | 16.x.x  | React framework with App Router    |
-| React        | 19.x.x  | Modern UI library                  |
-| TypeScript   | 5.x     | Type safety                        |
-| Prisma       | 7.x.x   | Database ORM                       |
-| Better Auth  | 1.x.x   | Authentication with native hashing |
-| UploadThing  | 7.x.x   | File uploads & CDN                 |
-| Tailwind CSS | 4.x     | Utility-first CSS                  |
-| shadcn/ui    | 4.x.x   | UI components                      |
-| Bun          | Latest  | Package manager & runtime          |
-
-## 🔥 Why This Starter?
-
-- **Lightweight**: Only libraries that are truly needed
-- **Modern**: All libraries at their latest versions (2026)
-- **No Bloat**: Without unnecessary configuration
-- **Best Practices**: Following official docs from each library
-- **Type-Safe**: 100% TypeScript with strict mode
-- **Production Ready**: Ready to deploy on Vercel/Netlify
-- **Developer Experience**: Auto-reload, error overlay, type hints
-- **Documented**: Every file is well-explained
-
-## 🚨 Troubleshooting
-
-### Error: `Prisma Client not generated`
-
-```bash
-bun run db:generate
-```
-
-### Error: `Environment variable not found`
-
-Make sure all env vars from `.env.example` are filled in `.env`
-
-### Error: Upload failed
-
-- Check `UPLOADTHING_TOKEN` is correct
-- Make sure file size doesn't exceed the limit
-
-### Error: Login redirect loop
-
-- Clear browser cookies
-- Check `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` are the same
-
-## 🛠️ Troubleshooting: Cross-Origin Dev Error
-
-### Blocked cross-origin request from 192.168.x.x or localhost
-
-If you see errors like:
-
-> Blocked cross-origin request from 192.168.x.x to /\_next/\* resource. To allow this, configure "allowedDevOrigins" in next.config
-
-**Solution:**
-
-- Open `next.config.ts` and make sure `allowedDevOrigins` includes:
-  - `your LAN IP`
-  - For your local LAN IP, for example `192.168.1.12`, check the `network` section when running `bun run dev` in the terminal to find your local LAN IP address.
-- Restart your dev server after editing config.
-
-**Example config:**
-
-```typescript
-allowedDevOrigins: [
-  "192.168.1.12", // Local LAN IP obtained from the network when running the dev server
-];
-```
-
-This ensures your local devices and LAN IPs can access the Next.js dev server without CORS errors.
-
-## 📄 License
-
-MIT - Free to use for any project!
-
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are very welcome!
 
 ---
 
-**Happy Coding!** 🎉
+## Dokumentasi Lengkap
 
-Built with ❤️ for the developer community. Hope this starter kit helps you build amazing web applications with Next.js 16 and the latest modern stack! 🚀
+- [Product Requirements](docs/PRODUCT_REQUIREMENTS.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database Schema & Caching](docs/DATABASE.md)
+- [RAG Pipeline & Grounding Rules](docs/RAG_PIPELINE.md)
+- [Admin Guide](docs/ADMIN_GUIDE.md)
+- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Testing Guide](docs/TESTING.md)

@@ -26,9 +26,11 @@ const BASELINE_INSTITUTIONS: SeedInstitution[] = [
     name: "Dinas Kependudukan dan Pencatatan Sipil (Disdukcapil) Kabupaten Lombok Timur",
     description:
       "Instansi pengelola administrasi kependudukan dan pencatatan sipil di Kabupaten Lombok Timur, termasuk layanan online BAKSO untuk KTP-el, KK, KIA, dan akta.",
-    website: "https://disdukcapil.lomboktimurkab.go.id",
+    website:
+      "https://portal.lomboktimurkab.go.id/statis-59-dinas-kependudukan-dan-pencatatan-sipil-dukcapil.html",
     address: null,
-    sourceUrl: "https://disdukcapil.lomboktimurkab.go.id",
+    sourceUrl:
+      "https://portal.lomboktimurkab.go.id/statis-59-dinas-kependudukan-dan-pencatatan-sipil-dukcapil.html",
   },
   {
     categorySlug: "kesehatan",
@@ -234,7 +236,8 @@ const BASELINE_DOCUMENTS = [
       "Dinas Kependudukan dan Pencatatan Sipil (Disdukcapil) Kabupaten Lombok Timur",
     title:
       "Panduan Resmi Persyaratan Layanan Administrasi Kependudukan (KTP-el, KK, Akta, KIA, IKD) & Layanan Online BAKSO",
-    sourceUrl: "https://disdukcapil.lomboktimurkab.go.id",
+    sourceUrl:
+      "https://portal.lomboktimurkab.go.id/statis-59-dinas-kependudukan-dan-pencatatan-sipil-dukcapil.html",
     notes:
       "Sumber kompilasi ketentuan nasional Ditjen Dukcapil Kemendagri (dukcapil.kemendagri.go.id) dan kanal layanan online daerah BAKSO Disdukcapil Kabupaten Lombok Timur.",
     content: [

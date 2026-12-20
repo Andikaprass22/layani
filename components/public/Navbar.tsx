@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   Building2,
@@ -78,57 +78,125 @@ const MOBILE_CATEGORY_ITEMS = [
 export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const isHome = pathname === "/";
+  const isOverlayHeader = isHome && !isScrolled;
   const showMobileLauncher = pathname !== "/assistant";
+
+  useEffect(() => {
+    if (!isHome) return;
+
+    let frameId = 0;
+    const syncScroll = () => {
+      cancelAnimationFrame(frameId);
+      frameId = requestAnimationFrame(() => {
+        setIsScrolled(window.scrollY > 24);
+      });
+    };
+
+    syncScroll();
+    window.addEventListener("scroll", syncScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frameId);
+      window.removeEventListener("scroll", syncScroll);
+    };
+  }, [isHome]);
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-border bg-background/95 backdrop-blur-xs">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link
-            href="/"
-            className="group flex items-baseline gap-2.5 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
-          >
-            <span className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground">
-              LAYANI
-            </span>
-            <span className="text-xs text-muted-foreground">Lombok Timur</span>
-          </Link>
+      <header
+        className={cn(
+          "top-0 z-40 w-full transition-[background-color,border-color,backdrop-filter,box-shadow] duration-300",
+          isHome ? "fixed inset-x-0" : "sticky",
+          isOverlayHeader
+            ? "border-b border-transparent bg-transparent"
+            : "border-b border-border bg-background/95 backdrop-blur-xs",
+        )}
+      >
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-6 lg:gap-7 xl:gap-32">
+            <Link
+              href="/"
+              className="group flex shrink-0 items-baseline gap-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+            >
+              <span className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground">
+                LAYANI
+              </span>
+            </Link>
 
-          <nav
-            aria-label="Navigasi utama"
-            className="hidden md:flex items-center gap-7"
-          >
-            {NAV_ITEMS.map((item) => {
-              const isActive =
-                item.href === "/"
-                  ? pathname === "/"
-                  : item.href.startsWith("/layanan")
-                    ? pathname.startsWith("/layanan")
-                    : pathname === item.href;
+            {isOverlayHeader && (
+              <nav
+                aria-label="Navigasi utama"
+                className="hidden md:flex items-center gap-4 lg:gap-5 xl:gap-7"
+              >
+                {NAV_ITEMS.map((item) => {
+                  const isActive =
+                    item.href === "/"
+                      ? pathname === "/"
+                      : item.href.startsWith("/layanan")
+                        ? pathname.startsWith("/layanan")
+                        : pathname === item.href;
 
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "relative py-1 text-sm transition-colors",
-                    isActive
-                      ? "font-medium text-foreground after:absolute after:inset-x-0 after:-bottom-[1px] after:h-[1.5px] after:bg-primary"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={cn(
+                        "relative whitespace-nowrap py-1 text-[13px] xl:text-sm transition-colors",
+                        isActive
+                          ? "font-medium text-foreground after:absolute after:inset-x-0 after:-bottom-[1px] after:h-[1.5px] after:bg-primary"
+                          : "text-foreground/75 hover:text-foreground",
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  );
+                })}
+              </nav>
+            )}
+          </div>
 
-          <div className="hidden md:flex items-center">
+          {!isOverlayHeader && (
+            <nav
+              aria-label="Navigasi utama"
+              className="hidden md:flex items-center gap-5 lg:gap-7"
+            >
+              {NAV_ITEMS.map((item) => {
+                const isActive =
+                  item.href === "/"
+                    ? pathname === "/"
+                    : item.href.startsWith("/layanan")
+                      ? pathname.startsWith("/layanan")
+                      : pathname === item.href;
+
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      "relative whitespace-nowrap py-1 text-sm transition-colors",
+                      isActive
+                        ? "font-medium text-foreground after:absolute after:inset-x-0 after:-bottom-[1px] after:h-[1.5px] after:bg-primary"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          )}
+
+          <div className="hidden md:flex shrink-0 items-center">
             <Button
               asChild
               size="sm"
               variant={pathname === "/assistant" ? "secondary" : "default"}
-              className="h-9 rounded-full px-4 text-xs font-medium tracking-wide"
+              className={cn(
+                "h-9 rounded-full px-4 text-xs font-medium tracking-wide transition-colors duration-300",
+                isOverlayHeader &&
+                  "lg:bg-card lg:text-primary lg:shadow-sm lg:hover:bg-card/90",
+              )}
             >
               <Link href="/assistant">
                 Tanya LAYANI

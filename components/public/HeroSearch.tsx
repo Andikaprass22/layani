@@ -40,7 +40,7 @@ export function HeroSearch() {
         <Button
           type="submit"
           size="lg"
-          className="h-10 shrink-0 rounded-lg px-5 text-sm font-medium"
+          className="h-11 w-full shrink-0 rounded-lg px-5 text-sm font-medium sm:h-10 sm:w-auto"
         >
           Tanyakan
           <ArrowRight className="ml-2 h-4 w-4" />

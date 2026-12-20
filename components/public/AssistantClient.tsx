@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import * as m from "motion/react-m";
 import { AnimatePresence } from "motion/react";
@@ -77,6 +77,110 @@ const DEFAULT_SAMPLE_PROMPTS: SuggestedQuestionItem[] = [
     categoryName: "Pendidikan",
   },
 ];
+
+function stripLeadingMarker(text: string): string {
+  return text.trim().replace(/^(?:[-*•]\s+|\d+[.)]\s+)/, "").trim();
+}
+
+function renderFormattedInline(text: string): ReactNode[] {
+  const tokens = text.split(/(\*\*[^*]+\*\*|__[^_]+__|(?<!\*)\*[^*\n]+\*(?!\*)|`[^`]+`)/g);
+  return tokens.filter(Boolean).map((token, idx) => {
+    if (
+      (token.startsWith("**") && token.endsWith("**")) ||
+      (token.startsWith("__") && token.endsWith("__"))
+    ) {
+      return (
+        <strong key={idx} className="font-semibold text-foreground">
+          {token.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (token.startsWith("*") && token.endsWith("*") && token.length > 2) {
+      return (
+        <em key={idx} className="italic">
+          {token.slice(1, -1)}
+        </em>
+      );
+    }
+    if (token.startsWith("`") && token.endsWith("`") && token.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground"
+        >
+          {token.slice(1, -1)}
+        </code>
+      );
+    }
+    return token;
+  });
+}
+
+function renderFormattedBlocks(text: string, className?: string): ReactNode {
+  const normalized = text.replace(/\r\n/g, "\n").trim();
+  if (!normalized) return null;
+
+  const paragraphs = normalized
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+
+  return (
+    <div className={cn("space-y-2.5", className)}>
+      {paragraphs.map((block, pIdx) => {
+        const lines = block
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean);
+
+        const isBulletList =
+          lines.length > 0 && lines.every((line) => /^[-*•]\s+/.test(line));
+        if (isBulletList) {
+          return (
+            <ul
+              key={pIdx}
+              className="list-disc space-y-1.5 pl-5 leading-relaxed"
+            >
+              {lines.map((line, lIdx) => (
+                <li key={lIdx}>
+                  {renderFormattedInline(stripLeadingMarker(line))}
+                </li>
+              ))}
+            </ul>
+          );
+        }
+
+        const isNumberedList =
+          lines.length > 0 && lines.every((line) => /^\d+[.)]\s+/.test(line));
+        if (isNumberedList) {
+          return (
+            <ol
+              key={pIdx}
+              className="list-decimal space-y-1.5 pl-5 leading-relaxed marker:font-mono marker:text-xs marker:font-medium marker:text-primary"
+            >
+              {lines.map((line, lIdx) => (
+                <li key={lIdx}>
+                  {renderFormattedInline(stripLeadingMarker(line))}
+                </li>
+              ))}
+            </ol>
+          );
+        }
+
+        return (
+          <p key={pIdx} className="leading-relaxed">
+            {lines.map((line, lIdx) => (
+              <span key={lIdx}>
+                {lIdx > 0 && <br />}
+                {renderFormattedInline(line)}
+              </span>
+            ))}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
 
 function formatPlainAnswer(result: RagPipelineResult): string {
   if (result.status === "casual") {
@@ -408,9 +512,7 @@ export function AssistantClient({
                     className="flex justify-start"
                   >
                     <div className="max-w-[88%] sm:max-w-[75%] break-words rounded-2xl rounded-tl-xs border border-border bg-card px-4 py-3 text-sm text-foreground leading-relaxed">
-                      <p className="whitespace-pre-wrap">
-                        {result.answer.directAnswer}
-                      </p>
+                      {renderFormattedBlocks(result.answer.directAnswer)}
                     </div>
                   </m.div>
                 );
@@ -476,51 +578,53 @@ export function AssistantClient({
                       <Alert className="border-warning/70 bg-warning/15 text-foreground">
                         <AlertTriangle className="h-4 w-4 text-warning-foreground" />
                         <AlertTitle>Informasi Belum Tersedia</AlertTitle>
-                        <AlertDescription>
-                          {result.answer.directAnswer}
+                        <AlertDescription className="leading-relaxed">
+                          {renderFormattedInline(result.answer.directAnswer)}
                         </AlertDescription>
                       </Alert>
                     ) : (
-                      <p className="font-display text-base font-medium leading-snug text-foreground sm:text-lg">
-                        {result.answer.directAnswer}
+                      <p className="max-w-[68ch] font-display text-base font-medium leading-[1.45] text-foreground sm:text-lg">
+                        {renderFormattedInline(result.answer.directAnswer)}
                       </p>
                     )}
 
-                    {result.answer.explanation && (
-                      <p className="text-foreground/90 whitespace-pre-wrap">
-                        {result.answer.explanation}
-                      </p>
-                    )}
+                    {result.answer.explanation &&
+                      renderFormattedBlocks(
+                        result.answer.explanation,
+                        "max-w-[68ch] text-foreground/90",
+                      )}
 
                     {result.answer.steps.length > 0 && (
-                      <div className="space-y-2 border-t border-border pt-3">
+                      <div className="space-y-2.5 border-t border-border pt-3.5">
                         <h2 className="text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground flex items-center gap-1.5">
                           <ListChecks className="h-3.5 w-3.5 text-primary" />
                           {isInsufficient
                             ? "Langkah yang Disarankan"
                             : "Langkah-Langkah"}
                         </h2>
-                        <ol className="list-decimal space-y-1.5 pl-5 text-foreground/90">
+                        <ol className="list-decimal space-y-2 pl-5 max-w-[68ch] text-foreground/90 leading-relaxed marker:font-mono marker:text-xs marker:font-medium marker:text-primary">
                           {result.answer.steps.map((step, idx) => (
-                            <li key={idx}>{step}</li>
+                            <li key={idx} className="pl-1">
+                              {renderFormattedInline(stripLeadingMarker(step))}
+                            </li>
                           ))}
                         </ol>
                       </div>
                     )}
 
                     {result.answer.checklist.length > 0 && (
-                      <div className="space-y-2 rounded-xl border border-border bg-muted/40 p-3.5">
+                      <div className="space-y-2.5 rounded-xl border border-border bg-muted/40 p-4">
                         <h2 className="text-xs font-semibold uppercase tracking-[0.06em] text-muted-foreground flex items-center gap-1.5">
                           <CheckSquare className="h-3.5 w-3.5 text-primary" />
                           Daftar Periksa Persyaratan
                         </h2>
-                        <div className="space-y-2 pt-0.5">
+                        <div className="space-y-2.5 pt-0.5">
                           {result.answer.checklist.map((item, idx) => {
                             const key = `${msg.id}-chk-${idx}`;
                             return (
                               <label
                                 key={key}
-                                className="flex items-start gap-2.5 cursor-pointer text-sm"
+                                className="flex items-start gap-2.5 cursor-pointer text-sm leading-relaxed"
                               >
                                 <Checkbox
                                   checked={Boolean(checkedItems[key])}
@@ -530,15 +634,18 @@ export function AssistantClient({
                                       [key]: Boolean(checked),
                                     }))
                                   }
-                                  className="mt-0.5"
+                                  className="mt-1"
                                 />
                                 <span
                                   className={cn(
+                                    "min-w-0",
                                     checkedItems[key] &&
                                       "line-through text-muted-foreground",
                                   )}
                                 >
-                                  {item}
+                                  {renderFormattedInline(
+                                    stripLeadingMarker(item),
+                                  )}
                                 </span>
                               </label>
                             );
@@ -596,14 +703,16 @@ export function AssistantClient({
                       )}
 
                     {result.answer.importantNotes.length > 0 && (
-                      <div className="rounded-xl border border-border bg-muted/45 p-3 space-y-1">
+                      <div className="rounded-xl border border-border bg-muted/45 p-3.5 space-y-1.5">
                         <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted-foreground flex items-center gap-1.5">
                           <ShieldAlert className="h-3.5 w-3.5 text-muted-foreground" />
                           Catatan Penting
                         </h2>
-                        <ul className="list-disc space-y-0.5 pl-4 text-xs text-muted-foreground">
+                        <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground">
                           {result.answer.importantNotes.map((note, idx) => (
-                            <li key={idx}>{note}</li>
+                            <li key={idx}>
+                              {renderFormattedInline(stripLeadingMarker(note))}
+                            </li>
                           ))}
                         </ul>
                       </div>

@@ -283,6 +283,7 @@ const GROUNDED_SYSTEM_INSTRUCTION = [
   "6. Untuk pertanyaan kesehatan, berikan HANYA informasi navigasi layanan (misalnya alur BPJS/Puskesmas) dan tolak memberikan diagnosis medis atau saran pengobatan.",
   "7. Jangan pernah meminta NIK, nomor KK, kata sandi BPJS, atau data pribadi sensitif warga, dan jangan mengulangi data sensitif jika warga menuliskannya.",
   "8. Isi usedChunkIds HANYA dengan nilai atribut id dari <source_chunk> yang benar-benar Anda gunakan.",
+  "9. Tulis seluruh teks dalam bahasa Indonesia yang rapi, ringkas, mudah dipindai, tanpa simbol markdown mentah seperti **, ##, atau nomor/tanda bullet ganda di awal item steps, checklist, dan importantNotes.",
 ].join("\n");
 
 const CASUAL_SYSTEM_INSTRUCTION = [

@@ -10,7 +10,6 @@ import { Agentation } from "agentation";
 const sourceSerif = Source_Serif_4({
   subsets: ["latin"],
   variable: "--font-source-serif",
-  weight: ["400", "500", "600", "700"],
 });
 
 const geistSans = Geist({

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
@@ -56,7 +57,7 @@ async function DynamicCategoriesSection() {
   return (
     <section
       id="kategori-layanan"
-      className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8"
+      className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14"
     >
       <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1.5">
@@ -135,7 +136,7 @@ async function DynamicPopularQuestionsSection() {
     : FALLBACK_POPULAR_QUESTIONS;
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
       <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1.5">
           <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-foreground sm:text-3xl">
@@ -174,24 +175,115 @@ async function DynamicPopularQuestionsSection() {
 export default function HomePage() {
   return (
     <div className="w-full">
-      <section className="border-b border-border bg-card/50">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-8 space-y-6">
-              <h1 className="font-display text-4xl font-medium tracking-[-0.025em] text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.06] text-balance">
-                Urus Kebutuhan Layanan Publik Jadi Lebih Mudah.
-              </h1>
+      <section className="relative flex min-h-[100dvh] items-center overflow-hidden border-b border-border bg-background pt-16 pb-6 lg:pb-0">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden lg:block absolute inset-y-0 right-0 w-[46%] xl:w-[50%]"
+        >
+          <svg
+            viewBox="0 0 800 800"
+            preserveAspectRatio="none"
+            className="h-full w-full"
+          >
+            <defs>
+              <linearGradient
+                id="layaniHeroSweep"
+                x1="0%"
+                y1="0%"
+                x2="100%"
+                y2="100%"
+              >
+                <stop offset="0%" stopColor="#2b6459" />
+                <stop offset="55%" stopColor="#1e4a42" />
+                <stop offset="100%" stopColor="#143530" />
+              </linearGradient>
+              <clipPath id="layaniHeroClipPath" clipPathUnits="objectBoundingBox">
+                <path d="M 0.1375 0 C 0.0375 0.275, 0.0075 0.5875, 0.11 0.76875 C 0.18125 0.89375, 0.3625 0.9625, 0.575 1 L 1 1 L 1 0 Z" />
+              </clipPath>
+              <pattern
+                id="layaniDotArc"
+                width="14"
+                height="14"
+                patternUnits="userSpaceOnUse"
+              >
+                <circle
+                  cx="3"
+                  cy="3"
+                  r="1.9"
+                  fill="#5e9c8f"
+                  fillOpacity="0.4"
+                />
+              </pattern>
+            </defs>
 
-              <p className="max-w-[58ch] text-base text-muted-foreground sm:text-lg leading-relaxed">
-                Temukan informasi administrasi kependudukan, kesehatan, dan
-                pendidikan di Lombok Timur. Tanyakan langsung kepada LAYANI AI
-                dan dapatkan penjelasan beserta sumber informasinya.
-              </p>
+            <path
+              d="M 110 0 C 30 220, 6 470, 88 615 C 145 715, 290 770, 460 800 L 800 800 L 800 0 Z"
+              fill="url(#layaniHeroSweep)"
+            />
 
-              <HeroSearch />
+            <circle
+              cx="118"
+              cy="565"
+              r="185"
+              fill="none"
+              stroke="url(#layaniDotArc)"
+              strokeWidth="44"
+              strokeDasharray="330 420"
+              strokeDashoffset="-12"
+            />
 
-              <div className="flex flex-wrap items-center gap-4 pt-1">
-                <Button asChild size="lg" className="rounded-lg px-6">
+            <g
+              fill="none"
+              stroke="#2d6359"
+              strokeOpacity="0.42"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            >
+              <path d="M -20 412 Q -2 400, 16 412 T 52 412 T 88 412 T 124 412" />
+              <path d="M -20 428 Q -2 416, 16 428 T 52 428 T 88 428 T 124 428" />
+            </g>
+          </svg>
+        </div>
+
+        <div className="relative z-20 mx-auto w-full max-w-6xl px-4 py-5 sm:px-6 sm:py-8 lg:static lg:px-8 lg:py-10">
+          <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12 lg:items-center lg:gap-8">
+            <div className="relative z-20 lg:col-span-6 lg:pr-4 xl:pr-6 space-y-5 sm:space-y-6">
+              <div className="space-y-4">
+                <h1 className="font-display text-[clamp(2rem,3.9vw,3.45rem)] font-medium leading-[1.05] tracking-[-0.028em] text-foreground text-balance">
+                  Urus Kebutuhan Layanan Publik Jadi{" "}
+                  <span className="italic font-normal text-primary/80">
+                    Lebih Mudah.
+                  </span>
+                </h1>
+
+                <p className="max-w-[50ch] text-sm text-muted-foreground sm:text-base lg:text-[1.02rem] leading-relaxed">
+                  Temukan informasi administrasi kependudukan, kesehatan, dan
+                  pendidikan di Lombok Timur. Tanyakan langsung kepada LAYANI AI
+                  dan dapatkan penjelasan beserta sumber informasinya.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <HeroSearch />
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+                  <span className="font-medium text-foreground/70">
+                    Coba tanya:
+                  </span>
+                  {FALLBACK_POPULAR_QUESTIONS.slice(0, 3).map((item) => (
+                    <Link
+                      key={item.id}
+                      href={`/assistant?category=${encodeURIComponent(item.categorySlug)}&q=${encodeURIComponent(item.question)}`}
+                      className="underline decoration-border underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
+                    >
+                      {item.question.replace(/\?$/, "")}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2.5 border-t border-border/80 pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+                <Button asChild size="lg" className="h-11 w-full rounded-lg px-6 sm:h-10 sm:w-auto">
                   <Link href="/assistant">
                     <MessageSquareText className="mr-2 h-4 w-4" />
                     Mulai Bertanya
@@ -201,7 +293,7 @@ export default function HomePage() {
                   asChild
                   variant="ghost"
                   size="lg"
-                  className="text-foreground hover:text-primary"
+                  className="h-11 w-full text-foreground hover:text-primary sm:h-10 sm:w-auto"
                 >
                   <a href="#kategori-layanan">
                     Jelajahi Layanan
@@ -209,24 +301,43 @@ export default function HomePage() {
                   </a>
                 </Button>
               </div>
+
+              <p className="text-[11px] text-muted-foreground">
+                Kabupaten Lombok Timur, NTB · Asisten informasi publik independen
+                berbasis sumber resmi.
+              </p>
             </div>
 
-            <div className="lg:col-span-4 border-t border-border pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8 space-y-4 text-xs text-muted-foreground">
-              <p className="font-medium text-foreground">
-                Kabupaten Lombok Timur, NTB
-              </p>
-              <p className="leading-relaxed">
-                Asisten informasi publik independen tanpa akun. Jawaban
-                prosedural selalu merujuk pada dokumen resmi yang telah ditinjau
-                atau mengarahkan ke direktori instansi terkait.
-              </p>
-              <Link
-                href="/tentang"
-                className="inline-flex items-center font-medium text-primary hover:underline"
-              >
-                Tentang metode verifikasi
-                <ArrowUpRight className="ml-1 h-3.5 w-3.5" />
-              </Link>
+            <div className="lg:col-span-6 lg:static">
+              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[linear-gradient(135deg,#2b6459,#143530)] sm:aspect-[16/9] sm:rounded-3xl md:aspect-auto md:h-[380px] lg:absolute lg:inset-y-0 lg:right-0 lg:z-10 lg:h-full lg:w-[46%] xl:w-[50%] lg:rounded-none lg:bg-none lg:[clip-path:url(#layaniHeroClipPath)]">
+                <Image
+                  src="/images/hero-kantor-bupati-lotim.jpg"
+                  alt="Gedung Kantor Bupati Lombok Timur di Selong"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, (max-width: 1280px) 46vw, 50vw"
+                  className="object-cover object-[50%_28%]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-[#1e4a42]/14 mix-blend-multiply"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#143530]/40 via-transparent to-[#2b6459]/12"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none hidden lg:block absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#143530]/28 to-transparent"
+                />
+                <Link
+                  href="/tentang"
+                  className="lg:hidden absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-card/95 px-3 py-1.5 text-[11px] font-medium text-primary shadow-sm"
+                >
+                  Gratis · Tanpa Akun
+                  <ArrowUpRight className="h-3 w-3" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -243,8 +354,8 @@ export default function HomePage() {
       </Suspense>
 
       <section className="border-y border-border bg-muted/45">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
             <div className="lg:col-span-4 space-y-2">
               <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-foreground sm:text-3xl">
                 Cara Kerja LAYANI
@@ -316,7 +427,7 @@ export default function HomePage() {
       </Suspense>
 
       <section className="border-t border-border bg-secondary/40">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start">
             <div className="md:col-span-5 space-y-3">
               <h2 className="font-display text-2xl font-medium tracking-[-0.02em] text-foreground">

@@ -71,8 +71,8 @@ export function SourceCard({ source }: { source: SourceCitation }) {
         )}
       </div>
 
-      <p className="border-l border-border pl-3 text-xs text-foreground/85 leading-relaxed line-clamp-3">
-        {source.excerpt}
+      <p className="border-l border-border pl-3 text-xs text-foreground/85 leading-relaxed whitespace-normal break-words line-clamp-3">
+        {source.excerpt.replace(/\s+/g, " ").trim()}
       </p>
 
       <div>
